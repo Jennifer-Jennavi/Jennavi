@@ -29,6 +29,7 @@
 
   function take(d) {
     if (!d || d.html) return; /* outgoing email requests are not leads */
+    if (/^payment/i.test(String(d.source || ''))) return; /* payments are reported by the verified payment webhook */
     var email = String(d.email || d._replyto || '').trim().toLowerCase();
     if (email.indexOf('@') < 1) return;
     var lead = waiting[email];
