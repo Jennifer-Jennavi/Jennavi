@@ -1446,7 +1446,7 @@ function jvMoney(n){return '$'+Number(n).toLocaleString('en-US');}
 function jvEsc(v){return String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function jvClient(){try{return JSON.parse(localStorage.getItem('jv_client')||'{}')||{};}catch(e){return {};}}
 function jvVol(n){return n>=5?0.12:n>=3?0.08:n>=2?0.05:0;}
-function jvDone(){try{return localStorage.getItem('jv_pilot_done')==='1';}catch(e){return false;}}
+function jvDone(){return false;} /* the server check by email decides, not what this device remembers */
 function jvCalc(k){
   var p=JV_PLANS[k], n=seatCounts[k]||1, v=jvVol(n), t=JV_TERM_OFF[jvTerm], pf=n>1?(', '+n+' Profiles'):'';
   if(jvMode==='pilot'){var a=Math.round(p.pilot*n*(1-v));return {total:a,per:a,off:v,n:n,desc:p.label+' Tier, 30-Day Pilot'+pf};}
@@ -1602,7 +1602,6 @@ function hideFlwForm(tier, amount, description){
 
 /* ---- Returning-client check: someone who has already paid is sent to Continue Monthly instead of the pilot ---- */
 var PILOT_CHECK_APP_URL = "https://app.jennavi.co/api/public/pilot-check"; /* the Jennavi database: the source of truth from now on */
-var PILOT_CHECK_URL = "https://script.google.com/macros/s/AKfycbxLTxs-H38W6YirIdfWIqrFPXzX5LgsG-_AZiclq1VfgbWV5xLZZtM-S4dObfNIJdHXWA/exec"; /* the old Google Sheet: kept for clients who paid before the database existed */
 var PILOT_CHECK_TIMEOUT = 8000; /* if the check is slow or fails, the buyer is allowed to pay anyway */
 var flwChecked = {};
 var jvCoupons = {};
@@ -1647,14 +1646,8 @@ function jvPilotCheck(email, done){
   var finished = false;
   function finish(v){ if(finished) return; finished = true; clearTimeout(timer); done(v); }
   var timer = setTimeout(function(){ finish(null); }, PILOT_CHECK_TIMEOUT);
-  function legacy(){
-    try {
-      fetch(PILOT_CHECK_URL + '?action=pilot&email=' + encodeURIComponent(email), { method: 'GET', cache: 'no-store' })
-        .then(function(r){ return r.json(); })
-        .then(function(j){ finish(!!(j && (j.done === true || j.paid === true))); })
-        .catch(function(){ finish(null); });
-    } catch(e){ finish(null); }
-  }
+  /* jv-db-only-v1: only the database is asked, so a deleted client is treated as new. */
+  function legacy(){ finish(false); }
   try {
     fetch(PILOT_CHECK_APP_URL + '?email=' + encodeURIComponent(email), { method: 'GET', cache: 'no-store' })
       .then(function(r){ return r.json(); })
