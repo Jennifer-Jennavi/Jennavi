@@ -1585,6 +1585,8 @@ function showFlwForm(tier, amount, description){
       '<input type="text" id="flw-name-' + tier + '" placeholder="Your full name" autocomplete="name" value="' + jvEsc(cl.name) + '">' +
       '<input type="email" id="flw-email-' + tier + '" placeholder="Your email address" autocomplete="email" value="' + jvEsc(cl.email) + '">' +
       note +
+      '<input type="text" id="flw-coupon-' + tier + '" placeholder="Discount code (optional)" autocomplete="off" autocapitalize="characters">' +
+      '<p class="flw-note" id="flw-coupon-msg-' + tier + '"></p>' +
       '<div class="flw-capture-actions">' +
         '<button type="button" class="flw-proceed" onclick="initFlwPayment(\'' + tier + '\',' + amount + ',\'' + description.replace(/'/g,"\\'") + '\')">Proceed to Payment</button>' +
         '<button type="button" class="flw-cancel" onclick="hideFlwForm(\'' + tier + '\',' + amount + ',\'' + description.replace(/'/g,"\\'") + '\')">Cancel</button>' +
@@ -1603,6 +1605,43 @@ var PILOT_CHECK_APP_URL = "https://app.jennavi.co/api/public/pilot-check"; /* th
 var PILOT_CHECK_URL = "https://script.google.com/macros/s/AKfycbxLTxs-H38W6YirIdfWIqrFPXzX5LgsG-_AZiclq1VfgbWV5xLZZtM-S4dObfNIJdHXWA/exec"; /* the old Google Sheet: kept for clients who paid before the database existed */
 var PILOT_CHECK_TIMEOUT = 8000; /* if the check is slow or fails, the buyer is allowed to pay anyway */
 var flwChecked = {};
+var jvCoupons = {};
+/* The price is shown first; the buyer presses Proceed again to pay it. */
+function jvCouponKey(tier, email, code){ return [tier, email.toLowerCase(), code, jvMode, jvTerm, seatCounts[tier] || 1].join('|'); }
+/* A 100% code: nothing to pay, so the account is set up without the payment window. */
+function jvRedeemFree(tier, name, email, coupon){
+  var msg = document.getElementById('flw-coupon-msg-' + tier);
+  if (msg) msg.textContent = 'Applying your code...';
+  var pilot = jvMode !== 'continue';
+  fetch('https://app.jennavi.co/api/public/coupon', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ code: coupon.code, email: email, name: name, tier: tier, mode: pilot ? 'pilot' : 'continue', profiles: seatCounts[tier] || 1, term: pilot ? 0 : jvTerm }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.ok) { if (msg) msg.textContent = d.message; return; }
+      var line = 'Your bill of ' + jvMoney(coupon.original) + ' was cleared in full by coupon ' + coupon.code + '. Amount paid: $0.';
+      try { if (pilot) localStorage.setItem('jv_pilot_done', '1'); localStorage.setItem('jv_client', JSON.stringify({ name: name, email: email })); } catch(e) {}
+      var block = document.getElementById('flw-block-' + tier);
+      if (block) block.innerHTML = '<div class="flw-result"><span class="flw-status success">Covered by your coupon</span><p>' + line + ' Check your email to set up your workspace.</p>' +
+        (pilot ? '<a href="' + INTAKE_FORM_URL + '" target="_blank" rel="noopener noreferrer" class="flw-proceed" style="display:block;text-align:center;text-decoration:none">Complete Your Onboarding Form</a>' : '') + '</div>';
+      if (typeof emailjs !== 'undefined') {
+        emailjs.send(EJS_SERVICE_ID_HIRE, EJS_TEMPLATE_ID_HIRE, { to_name: name.split(/\s+/)[0], to_email: email, pdf_link: '', subject: 'Your Jennavi bill was covered by a coupon', html_content: '<p>Hi ' + jvEsc(name.split(/\s+/)[0]) + ',</p><p>' + line + '</p><p>Plan: ' + FLW_TIER_LABELS[tier] + ', ' + (pilot ? '30-day pilot' : '1 month') + '.</p><p>Jennifer, Jennavi</p>' }, { publicKey: EJS_PUBLIC_KEY_HIRE }).catch(function(e){ console.error(e); });
+      }
+    })
+    .catch(function(){ if (msg) msg.textContent = 'We could not apply the code. Please try again.'; });
+}
+function jvCheckCoupon(tier, email, code){
+  var msg = document.getElementById('flw-coupon-msg-' + tier);
+  if (msg) msg.textContent = 'Checking your code...';
+  var q = new URLSearchParams({ code: code, email: email, tier: tier, mode: jvMode === 'continue' ? 'continue' : 'pilot', profiles: seatCounts[tier] || 1, term: jvMode === 'continue' ? jvTerm : 0 });
+  fetch('https://app.jennavi.co/api/public/coupon?' + q.toString(), { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!msg) return;
+      if (!d.ok) { msg.textContent = d.message; return; }
+      jvCoupons[jvCouponKey(tier, email, code)] = d;
+      msg.textContent = d.percent === 100 ? 'Your coupon covers the full ' + jvMoney(d.original) + '. You pay $0. Press Proceed to Payment again to confirm; no card is needed.' : 'Code applied. You pay ' + jvMoney(d.amount) + ' instead of ' + jvMoney(d.original) + (jvMode !== 'continue' ? ', as a one-time payment.' : d.ongoing ? ', and it renews at this discounted price until you cancel.' : ', as a single payment that does not renew automatically.') + ' Press Proceed to Payment again.';
+    })
+    .catch(function(){ if (msg) msg.textContent = 'We could not check the code. Please try again.'; });
+}
 /* done(result): true = already had a pilot, 'account' = has a Jennavi login but no pilot yet, false = new, null = check failed */
 function jvPilotCheck(email, done){
   var finished = false;
@@ -1691,18 +1730,29 @@ function initFlwPayment(tier, amount, description){
     return;
   }
 
+  var codeEl = document.getElementById('flw-coupon-' + tier);
+  var code = codeEl ? codeEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  var coupon = null;
+  if (code) {
+    coupon = jvCoupons[jvCouponKey(tier, email, code)];
+    if (!coupon) { jvCheckCoupon(tier, email, code); return; }
+    if (coupon.percent === 100) { jvRedeemFree(tier, name, email, coupon); return; }
+    amount = coupon.amount;
+  }
+
   if (typeof gtag === 'function') gtag('event', 'begin_checkout', { tier: tier, plan: description, profiles: seatCounts[tier] || 1, value: amount, currency: 'USD', items: [{ item_id: tier, item_name: description, price: amount, quantity: 1 }] });
   flwCompleted[tier] = false;
 
   var isContinue = (jvMode === 'continue') && !/Pilot/.test(description);
+  var isSub = isContinue && (!coupon || coupon.ongoing); /* a one-time discount is a single charge */
   var term = jvTerm;
-  var planId = isContinue ? JV_PLAN_IDS[term] : null;
-  if (isContinue && !planId) { alert('This billing option is not available yet. Please use the WhatsApp button on this card.'); return; }
+  var planId = (isContinue && (!coupon || coupon.ongoing)) ? JV_PLAN_IDS[term] : null;
+  if (isContinue && (!coupon || coupon.ongoing) && !planId) { alert('This billing option is not available yet. Please use the WhatsApp button on this card.'); return; }
 
   var flwCfg = {
     public_key: FLW_PUBLIC_KEY,
     /* The profiles and term ride in the reference so the server reads them from a value it can trust, and checks the amount against the real price. */
-    tx_ref: 'jennavi-' + tier + '-' + (isContinue ? 'continue' : 'pilot') + '-p' + (seatCounts[tier] || 1) + '-t' + (isContinue ? term : 0) + '-' + Date.now(),
+    tx_ref: 'jennavi-' + tier + '-' + (isContinue ? 'continue' : 'pilot') + '-p' + (seatCounts[tier] || 1) + '-t' + (isContinue ? term : 0) + (coupon ? '-c' + coupon.code : '') + '-' + Date.now(),
     amount: amount,
     currency: 'USD',
     payment_options: 'card',
@@ -1726,8 +1776,10 @@ function initFlwPayment(tier, amount, description){
         if (typeof gtag === 'function') gtag('event', 'purchase', { tier: tier, plan: description, profiles: seatCounts[tier] || 1, transaction_id: String((data && (data.transaction_id || data.tx_ref)) || ('jennavi-' + tier + '-' + Date.now())), value: amount, currency: 'USD', items: [{ item_id: tier, item_name: description, price: amount, quantity: 1 }] });
         var seats = seatCounts[tier] || 1;
         try {
-          if (isContinue) {
+          if (isSub) {
             sendContinueConfirmationEmail(name, email, FLW_TIER_LABELS[tier], seats, amount, term);
+          } else if (isContinue) {
+            /* the pilot emails would be wrong for a discounted monthly payment */
           } else if (tier === 'executive') {
             sendTierCricketsEmail(name, email, FLW_TIER_LABELS[tier], seats, amount);
           } else {
@@ -1736,12 +1788,12 @@ function initFlwPayment(tier, amount, description){
         } catch (emailDispatchErr) {
           console.error('Confirmation email dispatch error:', emailDispatchErr);
         }
-        waMsg = "Hi Jennifer, " + (isContinue ? "I just subscribed to the " : "I just paid for the ") + FLW_TIER_LABELS[tier] + " tier" + (seats > 1 ? (" (" + seats + " profiles)") : "") + " (" + jvMoney(amount) + (isContinue ? ", billed " + jvCadence(term) + " until I cancel" : ", one-time pilot payment") + "). I'm " + name + ", my email is " + email + ". Ready to get started.";
+        waMsg = "Hi Jennifer, " + (isSub ? "I just subscribed to the " : "I just paid for the ") + FLW_TIER_LABELS[tier] + " tier" + (seats > 1 ? (" (" + seats + " profiles)") : "") + " (" + jvMoney(amount) + (isSub ? ", billed " + jvCadence(term) + " until I cancel" : (isContinue ? ", one-time payment" : ", one-time pilot payment")) + "). I'm " + name + ", my email is " + email + ". Ready to get started.";
         waHref = "https://wa.me/2349024680769?text=" + encodeURIComponent(waMsg);
         if (block) {
           block.innerHTML =
             '<div class="flw-result"><span class="flw-status success">Payment Successful</span>' +
-            '<p>' + (isContinue ? ('Your subscription is active. Your card will be charged ' + jvMoney(amount) + ' ' + jvCadence(term) + ' until you cancel, and Flutterwave will send an invoice each time. You can cancel anytime from the link in those emails, or message Jennifer if you need a hand. Jennifer will be in touch within 24 hours.') : 'Next step: complete your short onboarding form so Jennifer can prepare for your voice capture session. She will also be in touch within 24 hours.') + '</p>' +
+            '<p>' + (isSub ? ('Your subscription is active. Your card will be charged ' + jvMoney(amount) + ' ' + jvCadence(term) + ' until you cancel, and Flutterwave will send an invoice each time. You can cancel anytime from the link in those emails, or message Jennifer if you need a hand. Jennifer will be in touch within 24 hours.') : 'Next step: complete your short onboarding form so Jennifer can prepare for your voice capture session. She will also be in touch within 24 hours.') + '</p>' +
             (isContinue ? '' : '<a href="' + INTAKE_FORM_URL + '" target="_blank" rel="noopener noreferrer" class="flw-proceed" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px;">Complete Your Onboarding Form</a>') +
             '<a href="' + waHref + '" class="btn btn-wa" style="display:flex;">Message Jennifer on WhatsApp</a></div>';
         }
@@ -1763,7 +1815,7 @@ function initFlwPayment(tier, amount, description){
         linkedin: '',
         source: wasSuccessful ? 'payment_notification' : 'payment_failed_notification',
         subject: (wasSuccessful ? 'PAID: ' : 'Payment Attempt Failed: ') + description,
-        message: (wasSuccessful ? 'Payment successful for ' : 'Payment attempt failed for ') + description + ', ' + amount + ' USD.' + (isContinue ? (' Recurring: billed ' + jvCadence(term) + ' until cancelled, plan ID ' + planId + '.') : ' One-time pilot payment.') + (tier === 'executive' && !isContinue ? ' Executive tier, CRICKETS bundled free.' : '') + ' Transaction ref: ' + ((data && (data.transaction_id || data.tx_ref)) || 'N/A') + '. Status: ' + ((data && data.status) || 'unknown') + '.',
+        message: (wasSuccessful ? 'Payment successful for ' : 'Payment attempt failed for ') + description + ', ' + amount + ' USD.' + (isSub ? (' Recurring: billed ' + jvCadence(term) + ' until cancelled, plan ID ' + planId + '.') : (isContinue ? ' One-time discounted payment.' : ' One-time pilot payment.')) + (tier === 'executive' && !isContinue ? ' Executive tier, CRICKETS bundled free.' : '') + ' Transaction ref: ' + ((data && (data.transaction_id || data.tx_ref)) || 'N/A') + '. Status: ' + ((data && data.status) || 'unknown') + '.',
         notes: buildHiddenNotes()
       };
       /* Logged to the Sheet so the Apps Script can auto-email the client on payment_notification.
