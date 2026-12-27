@@ -364,6 +364,7 @@ section{padding:104px 0;position:relative;}
 .flw-capture input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:3px;padding:11px 12px;color:var(--parchment);font-size:13px;}
 .flw-capture input:focus{outline:none;border-color:var(--brass);}
 .flw-capture-actions{display:flex;gap:8px;}
+.flw-note{font-family:'DM Mono',monospace;font-size:10px;line-height:1.75;letter-spacing:0.05em;color:var(--parchment-faint);margin:4px 0 6px;}
 .flw-proceed{flex:1;padding:11px;background:var(--brass);color:#14100A;border-radius:3px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;font-weight:500;}
 .flw-cancel{flex:0 0 auto;padding:11px 14px;border:1px solid var(--line);border-radius:3px;font-family:'DM Mono',monospace;font-size:11px;color:var(--parchment-dim);}
 .flw-cancel:hover{border-color:var(--parchment-faint);}
@@ -1253,7 +1254,7 @@ var FLW_TIER_LABELS = {standard:'Founder',executive:'Executive',crickets:'CRICKE
 var EJS_PUBLIC_KEY_HIRE='XIy6yIQorZRwYz0xf',EJS_SERVICE_ID_HIRE='service_10a5m5e',EJS_TEMPLATE_ID_HIRE='template_g32mptd';
 var TIER_PDF_LINK = 'https://drive.google.com/file/d/1_83RcBHf08Vn8wfNlI8xR_WBahscZvKH/view?usp=drivesdk';
 function buildTierCricketsEmailHtml(name, pdfLink, tierLabel) {
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:0;background:#0B0D12;font-family:Georgia,serif;}.w{max-width:600px;margin:0 auto;background:#12151C;border:1px solid rgba(201,168,76,0.3);}.h{background:#0B0D12;padding:28px 36px 20px;border-bottom:2px solid #C9A84C;text-align:center;}.lg{font-size:24px;font-weight:700;color:#C9A84C;letter-spacing:0.15em;text-transform:uppercase;}.tg{font-family:Courier New,monospace;font-size:9px;color:rgba(243,238,227,0.4);letter-spacing:0.18em;text-transform:uppercase;display:block;margin-top:6px;}.b{padding:32px 36px;}.gr{font-size:14px;color:rgba(243,238,227,0.75);line-height:1.8;margin-bottom:20px;}.ct{text-align:center;padding:8px 0 26px;}.cb{display:inline-block;padding:16px 40px;background:#C9A84C;color:#0B0D12;font-family:Courier New,monospace;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;}.sub{font-size:13px;color:rgba(243,238,227,0.5);text-align:center;margin:0 0 28px;line-height:1.7;}.hr{border:none;border-top:1px solid rgba(201,168,76,0.15);margin:28px 0;}.dg{font-size:14px;color:rgba(243,238,227,0.7);line-height:1.85;margin-bottom:0;}.sn2{font-size:15px;font-weight:700;color:#F3EEE3;display:block;margin-bottom:3px;}.st{font-family:Courier New,monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(201,168,76,0.7);}.ft{background:#0B0D12;padding:18px 36px;border-top:1px solid rgba(201,168,76,0.15);text-align:center;}.ft p{font-family:Courier New,monospace;font-size:9px;color:rgba(243,238,227,0.25);letter-spacing:0.07em;line-height:1.8;margin:0;}.ft a{color:rgba(201,168,76,0.5);text-decoration:none;}</style></head><body><div class="w"><div class="h"><span class="lg">JENNAVI</span> <span class="tg">LinkedIn Ghostwriting for Founders</span></div><div class="b"><p class="gr">Hi ' + (name || 'there') + ',<br><br>Thank you for joining the ' + tierLabel + ' tier. Your payment went through, and since CRICKETS is included free for ' + tierLabel + ' clients, your copy is ready right now.</p><div class="ct"><a href="' + pdfLink + '" class="cb">Download Your CRICKETS Copy &#8594;</a></div><p class="sub">Jennifer will personally reach out within 24 hours to get started.</p><hr class="hr"><p class="dg">In the meantime, feel free to read through CRICKETS, the exact positioning system behind Jennifer\'s own 873% LinkedIn growth, so you already know the language and framework she\'ll be using with you.</p><hr class="hr"><p class="rp" style="font-size:13px;color:rgba(243,238,227,0.5);line-height:1.85;margin-bottom:24px;">Questions in the meantime? Just reply to this email, or message her directly on WhatsApp at +234 902 468 0769. She reads every message herself.</p><span class="sn2">Jennifer Omaliko</span> <span class="st">Founder and CEO, Jennavi</span></div><div class="ft"><p>jennavi.co &middot; jennifer@jennavi.co &middot; +234 902 468 0769<br><a href="https://jennavi.co">jennavi.co</a></p><p style="margin-top:8px;font-size:8px;">&copy; 2026 Jennavi &middot; All Rights Reserved</p></div></div></body></html>';
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:0;background:#0B0D12;font-family:Georgia,serif;}.w{max-width:600px;margin:0 auto;background:#12151C;border:1px solid rgba(201,168,76,0.3);}.h{background:#0B0D12;padding:28px 36px 20px;border-bottom:2px solid #C9A84C;text-align:center;}.lg{font-size:24px;font-weight:700;color:#C9A84C;letter-spacing:0.15em;text-transform:uppercase;}.tg{font-family:Courier New,monospace;font-size:9px;color:rgba(243,238,227,0.4);letter-spacing:0.18em;text-transform:uppercase;display:block;margin-top:6px;}.b{padding:32px 36px;}.gr{font-size:14px;color:rgba(243,238,227,0.75);line-height:1.8;margin-bottom:20px;}.ct{text-align:center;padding:8px 0 26px;}.cb{display:inline-block;padding:16px 40px;background:#C9A84C;color:#0B0D12;font-family:Courier New,monospace;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;}.sub{font-size:13px;color:rgba(243,238,227,0.5);text-align:center;margin:0 0 28px;line-height:1.7;}.hr{border:none;border-top:1px solid rgba(201,168,76,0.15);margin:28px 0;}.dg{font-size:14px;color:rgba(243,238,227,0.7);line-height:1.85;margin-bottom:0;}.sn2{font-size:15px;font-weight:700;color:#F3EEE3;display:block;margin-bottom:3px;}.st{font-family:Courier New,monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(201,168,76,0.7);}.ft{background:#0B0D12;padding:18px 36px;border-top:1px solid rgba(201,168,76,0.15);text-align:center;}.ft p{font-family:Courier New,monospace;font-size:9px;color:rgba(243,238,227,0.25);letter-spacing:0.07em;line-height:1.8;margin:0;}.ft a{color:rgba(201,168,76,0.5);text-decoration:none;}</style></head><body><div class="w"><div class="h"><span class="lg">JENNAVI</span> <span class="tg">LinkedIn Ghostwriting for Founders</span></div><div class="b"><p class="gr">Hi ' + (name || 'there') + ',<br><br>' + (tierLabel === 'CRICKETS' ? 'Thank you for buying CRICKETS. Your payment went through and your copy is ready right now.' : 'Thank you for joining the ' + tierLabel + ' tier. Your payment went through, and since CRICKETS is included free for ' + tierLabel + ' clients, your copy is ready right now.') + '</p><div class="ct"><a href="' + pdfLink + '" class="cb">Download Your CRICKETS Copy &#8594;</a></div>' + (tierLabel === 'CRICKETS' ? '' : '<p class="sub">Jennifer will personally reach out within 24 hours to get started.</p>') + '<hr class="hr"><p class="dg">In the meantime, feel free to read through CRICKETS, the exact positioning system behind Jennifer\'s own 873% LinkedIn growth, so you already know the language and framework behind her work.</p><hr class="hr"><p class="rp" style="font-size:13px;color:rgba(243,238,227,0.5);line-height:1.85;margin-bottom:24px;">Questions in the meantime? Just reply to this email, or message her directly on WhatsApp at +234 902 468 0769. She reads every message herself.</p><span class="sn2">Jennifer Omaliko</span> <span class="st">Founder and CEO, Jennavi</span></div><div class="ft"><p>jennavi.co &middot; jennifer@jennavi.co &middot; +234 902 468 0769<br><a href="https://jennavi.co">jennavi.co</a></p><p style="margin-top:8px;font-size:8px;">&copy; 2026 Jennavi &middot; All Rights Reserved</p></div></div></body></html>';
 }
 function sendTierCricketsEmail(name, email, tierLabel, retryCount) {
   retryCount = retryCount || 0;
@@ -1306,6 +1307,43 @@ function sendGeneralConfirmationEmail(name, email, tierLabel, retryCount) {
 }
 var flwCompleted = {};
 
+/* ============ DISCOUNT CODES (made in the Jennavi dashboard) ============ */
+var JV_COUPON_URL = 'https://app.jennavi.co/api/public/coupon';
+var jvCoupons = {};
+var jvRedeeming = false;
+function jvCheckCoupon(tier, email, code){
+  var msg = document.getElementById('flw-coupon-msg-' + tier);
+  if (msg) msg.textContent = 'Checking your code...';
+  var q = new URLSearchParams({ code: code, email: email, tier: tier });
+  fetch(JV_COUPON_URL + '?' + q.toString(), { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!msg) return;
+      if (!d.ok) { msg.textContent = d.message; return; }
+      jvCoupons[email.toLowerCase() + '|' + code] = d;
+      msg.textContent = d.percent === 100
+        ? 'Your code covers the full $' + d.original + '. You pay $0. Press Proceed to Payment again; no card is needed.'
+        : 'Code applied. You pay $' + d.amount.toFixed(2) + ' instead of $' + d.original + '. Press Proceed to Payment again.';
+    })
+    .catch(function(){ if (msg) msg.textContent = 'We could not check the code. Please try again.'; });
+}
+/* A 100% code: no payment window. The app emails the book. */
+function jvRedeemFree(tier, name, email, code){
+  if (jvRedeeming) return;
+  jvRedeeming = true;
+  var msg = document.getElementById('flw-coupon-msg-' + tier);
+  if (msg) msg.textContent = 'Sending your book...';
+  fetch(JV_COUPON_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ code: code, email: email, name: name, tier: tier }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      jvRedeeming = false;
+      if (!d.ok) { if (msg) msg.textContent = d.message; return; }
+      var block = document.getElementById('flw-block-' + tier);
+      if (block) block.innerHTML = '<div class="flw-result"><span class="flw-status success">Covered by your code</span><p>You paid $0. Check your email for CRICKETS. If you do not see it, check spam or junk.</p></div>';
+    })
+    .catch(function(){ jvRedeeming = false; if (msg) msg.textContent = 'We could not apply the code. Please try again.'; });
+}
+
 function cancelCrickets(){
   hideFlwForm('crickets', 9.99, 'CRICKETS LinkedIn Positioning Playbook');
   var intro = document.getElementById('cricketsBuyIntro');
@@ -1328,6 +1366,8 @@ function showFlwForm(tier, amount, description){
     '<div class="flw-capture">' +
       '<input type="text" id="flw-name-' + tier + '" placeholder="Your full name" autocomplete="name">' +
       '<input type="email" id="flw-email-' + tier + '" placeholder="Your email address" autocomplete="email">' +
+      (tier === 'crickets' ? '<input type="text" id="flw-coupon-' + tier + '" placeholder="Discount code (optional)" autocomplete="off" autocapitalize="characters" value="' + getQueryParam('code').replace(/[^A-Za-z0-9]/g, '') + '">' +
+        '<p class="flw-note" id="flw-coupon-msg-' + tier + '" aria-live="polite"></p>' : '') +
       '<div class="flw-capture-actions">' +
         '<button type="button" class="flw-proceed" onclick="initFlwPayment(\'' + tier + '\',' + amount + ',\'' + description.replace(/'/g,"\\'") + '\')">Proceed to Payment</button>' +
         '<button type="button" class="flw-cancel" onclick="' + cancelAction + '">Cancel</button>' +
@@ -1355,12 +1395,21 @@ function initFlwPayment(tier, amount, description){
   if (!name || !email) { alert('Please enter your name and email to proceed.'); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Please enter a valid email address.'); return; }
 
+  var codeEl = document.getElementById('flw-coupon-' + tier);
+  var code = codeEl ? codeEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  if (code) {
+    var coupon = jvCoupons[email.toLowerCase() + '|' + code];
+    if (!coupon) { jvCheckCoupon(tier, email, code); return; }
+    if (coupon.percent === 100) { jvRedeemFree(tier, name, email, code); return; }
+    amount = coupon.amount;
+  }
+
   if (typeof gtag === 'function') gtag('event', 'begin_checkout', { tier: tier, value: amount, currency: 'USD' });
   flwCompleted[tier] = false;
 
   FlutterwaveCheckout({
     public_key: FLW_PUBLIC_KEY,
-    tx_ref: 'jennavi-' + tier + '-' + Date.now(),
+    tx_ref: 'jennavi-' + tier + '-' + (code ? 'c' + code + '-' : '') + Date.now(),
     amount: amount,
     currency: 'USD',
     payment_options: 'card',
